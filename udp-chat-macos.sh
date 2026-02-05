@@ -13,7 +13,10 @@ fi
 read -rp "Porta UDP (ex: 5000): " PORT
 read -rp "Seu nick: " NICK
 
-mapfile -t IFACES < <(
+IFACES=()
+while IFS= read -r line; do
+  IFACES+=("$line")
+done < <(
   ifconfig | awk '
   /^[a-z0-9]+: / { iface=$1; sub(":", "", iface) }
   /inet / && /broadcast/ {
