@@ -59,7 +59,8 @@ if ($idx -lt 0 -or $idx -ge $ifaces.Count) {
 $chosen = $ifaces[$idx]
 $bcastIp = $chosen.Bcast
 
-$receiver = New-Object System.Net.Sockets.UdpClient($port)
+$localEndpoint = New-Object System.Net.IPEndPoint([System.Net.IPAddress]::Parse($chosen.IP), [int]$port)
+$receiver = New-Object System.Net.Sockets.UdpClient($localEndpoint)
 $receiver.EnableBroadcast = $true
 
 $receiveCallback = [System.AsyncCallback]{

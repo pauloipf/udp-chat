@@ -63,8 +63,10 @@ trap cleanup EXIT INT TERM
 
 echo "Iniciando listener em UDP :$PORT (macOS)."
 (
-  nc -u -l -k "$PORT" | while IFS= read -r LINE; do
-    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$LINE"
+  while true; do
+    nc -u -l -s "$SRC_IP" "$PORT" | while IFS= read -r LINE; do
+      printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$LINE"
+    done
   done
 ) &
 LISTENER_PID=$!

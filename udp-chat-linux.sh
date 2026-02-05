@@ -48,6 +48,7 @@ if [ "$INDEX" -lt 0 ] || [ "$INDEX" -ge "${#IFACES[@]}" ]; then
 fi
 
 CHOSEN="${IFACES[$INDEX]}"
+SRC_IP=$(awk '{print $2}' <<<"$CHOSEN" | cut -d/ -f1)
 BCAST=$(awk '{print $3}' <<<"$CHOSEN")
 
 cleanup() {
@@ -59,8 +60,10 @@ trap cleanup EXIT INT TERM
 
 echo "Iniciando listener em UDP :$PORT (Linux)."
 (
-  nc -u -l -k -p "$PORT" | while IFS= read -r LINE; do
-    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$LINE"
+  while true; do
+    nc -u -l -p "$PORT" -s "$SRC_IP" | while IFS= read -r LINE; do
+      printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$LINE"
+    done
   done
 ) &
 LISTENER_PID=$!
