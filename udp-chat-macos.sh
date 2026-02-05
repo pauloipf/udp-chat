@@ -51,6 +51,7 @@ if [ "$INDEX" -lt 0 ] || [ "$INDEX" -ge "${#IFACES[@]}" ]; then
 fi
 
 CHOSEN="${IFACES[$INDEX]}"
+SRC_IP=$(awk '{print $2}' <<<"$CHOSEN")
 BCAST=$(awk '{print $3}' <<<"$CHOSEN")
 
 cleanup() {
@@ -62,17 +63,26 @@ trap cleanup EXIT INT TERM
 
 echo "Iniciando listener em UDP :$PORT (macOS)."
 (
-  while true; do
-    nc -u -l "$PORT"
+  nc -u -l -k "$PORT" | while IFS= read -r LINE; do
+    printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$LINE"
   done
 ) &
 LISTENER_PID=$!
 
 echo "Digite mensagens. Use /quit para sair."
+NC_BROADCAST_FLAG=""
+if nc -h 2>&1 | grep -qi "broadcast"; then
+  NC_BROADCAST_FLAG="-b"
+fi
 while true; do
   read -r LINE
   if [ "${LINE}" = "/quit" ]; then
     break
   fi
-  printf '%s\n' "[$NICK] $LINE" | nc -u -w1 -b "$BCAST" "$PORT"
+  TS="$(date '+%Y-%m-%d %H:%M:%S')"
+  if [ -n "$NC_BROADCAST_FLAG" ]; then
+    printf '%s\n' "[$TS] [$NICK] $LINE" | nc -u -w1 -b -s "$SRC_IP" "$BCAST" "$PORT"
+  else
+    printf '%s\n' "[$TS] [$NICK] $LINE" | nc -u -w1 -s "$SRC_IP" "$BCAST" "$PORT"
+  fi
 done

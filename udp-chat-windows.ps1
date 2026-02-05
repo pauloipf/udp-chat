@@ -69,7 +69,8 @@ $receiveCallback = [System.AsyncCallback]{
   try {
     $bytes = $client.EndReceive($ar, [ref]$remote)
     $msg = [System.Text.Encoding]::UTF8.GetString($bytes)
-    Write-Host "`n[$($remote.Address)] $msg"
+    $ts = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+    Write-Host "`n[$ts] [$($remote.Address)] $msg"
   } catch {
   }
   $client.BeginReceive($receiveCallback, $client) | Out-Null
@@ -85,7 +86,8 @@ Write-Host "Digite mensagens. Use /quit para sair."
 while ($true) {
   $line = Read-Host
   if ($line -eq "/quit") { break }
-  $data = [System.Text.Encoding]::UTF8.GetBytes("[$nick] $line")
+  $ts = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+  $data = [System.Text.Encoding]::UTF8.GetBytes("[$ts] [$nick] $line")
   [void]$sender.Send($data, $data.Length, $endpoint)
 }
 
